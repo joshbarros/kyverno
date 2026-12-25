@@ -454,6 +454,16 @@ func isValidDefaultRegistryHost(host string) bool {
 		if err != nil || !strings.Contains(hostName, ":") || net.ParseIP(hostName) == nil {
 			return false
 		}
+	} else {
+		hostName := host
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			hostName = h
+		}
+		for _, label := range strings.Split(hostName, ".") {
+			if len(label) > 63 {
+				return false
+			}
+		}
 	}
 
 	_, err := reference.ParseNormalizedNamed(host + "/nginx")

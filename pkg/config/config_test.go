@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -319,6 +320,7 @@ func TestConfiguration_DefaultRegistryInvalidFallsBack(t *testing.T) {
 		"registry.example.com.:5000",
 		"[abc]:5000",
 		"[:::]:5000",
+		strings.Repeat("a", 64) + ".example.com:5000",
 	} {
 		t.Run(registry, func(t *testing.T) {
 			cfg := NewDefaultConfiguration(false)
