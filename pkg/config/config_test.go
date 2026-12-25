@@ -317,6 +317,8 @@ func TestConfiguration_DefaultRegistryInvalidFallsBack(t *testing.T) {
 		"[::ffff:192.0.2.1]:5000",
 		"registry_example.com:5000",
 		"registry.example.com.:5000",
+		"[abc]:5000",
+		"[:::]:5000",
 	} {
 		t.Run(registry, func(t *testing.T) {
 			cfg := NewDefaultConfiguration(false)

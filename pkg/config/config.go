@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net"
 	"strconv"
 	"strings"
 	"sync"
@@ -447,6 +448,14 @@ func isValidDefaultRegistryHost(host string) bool {
 	if host == "" {
 		return false
 	}
+
+	if strings.HasPrefix(host, "[") {
+		hostName, _, err := net.SplitHostPort(host)
+		if err != nil || !strings.Contains(hostName, ":") || net.ParseIP(hostName) == nil {
+			return false
+		}
+	}
+
 	_, err := reference.ParseNormalizedNamed(host + "/nginx")
 	return err == nil
 }
