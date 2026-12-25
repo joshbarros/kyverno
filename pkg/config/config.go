@@ -3,13 +3,12 @@ package config
 import (
 	"errors"
 	"fmt"
-	"net"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
-	valid "github.com/asaskevich/govalidator"
+	"github.com/distribution/reference"
 	"github.com/kyverno/kyverno/api/kyverno"
 	"github.com/kyverno/kyverno/ext/wildcard"
 	osutils "github.com/kyverno/kyverno/pkg/utils/os"
@@ -445,28 +444,11 @@ func (cd *configuration) Load(cm *corev1.ConfigMap) {
 }
 
 func isValidDefaultRegistryHost(host string) bool {
-	if valid.IsDNSName(host) {
-		return true
-	}
-
-	hostName, port, err := net.SplitHostPort(host)
-	if err != nil {
+	if host == "" {
 		return false
 	}
-	if _, err := strconv.ParseUint(port, 10, 16); err != nil {
-		return false
-	}
-	for _, r := range port {
-		if r < '0' || r > '9' {
-			return false
-		}
-	}
-
-	if strings.HasPrefix(host, "[") {
-		return strings.Contains(hostName, ":") && net.ParseIP(hostName) != nil
-	}
-
-	return valid.IsDNSName(hostName) || (net.ParseIP(hostName) != nil && !strings.Contains(hostName, ":"))
+	_, err := reference.ParseNormalizedNamed(host + "/nginx")
+	return err == nil
 }
 
 func (cd *configuration) load(cm *corev1.ConfigMap) {
